@@ -1,0 +1,62 @@
+from enum import Enum
+import inspect
+from pathlib import Path
+from datetime import datetime
+
+class LogLevel(Enum):
+    DEBUG = 0
+    INFO = 1
+    WARN = 2
+    ERROR = 3
+    FATAL = 4
+
+log_level = LogLevel.DEBUG
+
+def set_log_level(level: LogLevel) -> None:
+    global log_level
+    log_level = level
+
+def log_msg(msg: str, level: LogLevel) -> None:
+    if level.value < log_level.value:
+        return
+
+    reset = "\033[0m"
+    underline = "\033[4m"
+    log_prefix = {
+        LogLevel.DEBUG: "\033[0;34mDEBUG" + reset,
+        LogLevel.INFO: "\033[0;32mINFO" + reset + " ",
+        LogLevel.WARN: "\033[0;33mWARN" + reset + " ",
+        LogLevel.ERROR: "\033[0;31mERROR" + reset,
+        LogLevel.FATAL: "\033[0;37m\033[41mFATAL" + reset,
+    }
+
+    # Index 1 refers to the previous frame in the execution stack (the caller)
+    caller_frame = inspect.stack()[1]
+    string = "[" + datetime.now().strftime("%Y-%m-%d %H:%M:%S") + "] " + \
+             log_prefix[level] + " | " + \
+             underline + caller_frame.filename + ":" + str(caller_frame.lineno) + reset + " | " + \
+             msg
+
+    print(string)
+
+def log_debug(msg: str) -> None:
+    log_msg(msg, LogLevel.DEBUG)
+
+def log_info(msg: str) -> None:
+    log_msg(msg, LogLevel.INFO)
+
+def log_warn(msg: str) -> None:
+    log_msg(msg, LogLevel.WARN)
+
+def log_error(msg: str) -> None:
+    log_msg(msg, LogLevel.ERROR)
+
+def log_fatal(msg: str) -> None:
+    log_msg(msg, LogLevel.FATAL)
+
+if __name__ == "__main__":
+    log_debug("testing debug")
+    log_info("testing info")
+    log_warn("testing warning")
+    log_error("testing error")
+    log_fatal("testing fatal")
