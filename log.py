@@ -10,14 +10,14 @@ class LogLevel(Enum):
     ERROR = 3
     FATAL = 4
 
-log_level = LogLevel.DEBUG
+_log_level = LogLevel.DEBUG
 
 def set_log_level(level: LogLevel) -> None:
-    global log_level
-    log_level = level
+    global _log_level
+    _log_level = level
 
 def log_msg(msg: str, level: LogLevel) -> None:
-    if level.value < log_level.value:
+    if level.value < _log_level.value:
         return
 
     reset = "\033[0m"
